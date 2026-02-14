@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Valentine's Day 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body{
+  height:100vh;
+  background:linear-gradient(135deg,#ffd6e0,#ff9a9e);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  color:white;
+}
+
+.card{
+  width:92%;
+  max-width:500px;
+  padding:30px;
+  border-radius:30px;
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(15px);
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  position:relative;
+}
+
+.hidden{display:none;}
+
+button{
+  padding:12px 25px;
+  margin:10px;
+  border:none;
+  border-radius:30px;
+  background:white;
+  color:#ff4e88;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+  position:relative;
+}
+
+button:active{ transform:scale(0.95); }
+
+.locked{
+  opacity:0.5;
+  pointer-events:none;
+}
+
+.big-heart{
+  font-size:70px;
+  cursor:pointer;
+  animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.2);}
+  100%{transform:scale(1);}
+}
+
+.modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(255,192,203,0.4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.modal-content{
+  background:white;
+  color:#ff4e88;
+  padding:25px;
+  border-radius:25px;
+  max-width:350px;
+  text-align:center;
+}
+
+.hold-bar{
+  height:5px;
+  background:#ff4e88;
+  width:0%;
+  border-radius:10px;
+  margin-top:10px;
+  transition:width 2s linear;
+}
+
+#hiddenHeart{
+  position:absolute;
+  font-size:35px;
+  cursor:pointer;
+}
+
+#noBtn{
+  position:absolute;
+}
+
+.gif{
+  width:140px;
+  margin-top:10px;
+  border-radius:20px;
+}
+
+#confettiCanvas{
+  position:fixed;
+  top:0;
+  left:0;
+  pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="card" id="screen1">
+  <div class="big-heart" id="heartBtn">💖</div>
+  <h2>SURPRISE, Happy Valentine's Day Babyyy 𑣲𝑨.</h2>
+</div>
+
+<div class="card hidden" id="screen2">
+  <h2>Enter the password 💌</h2>
+  <input type="password" id="passwordInput">
+  <br>
+  <button id="unlockBtn">Unlock</button>
+  <p id="error"></p>
+</div>
+
+<div class="card hidden" id="miniGame">
+  <h2>Click the heart for a surpriseee</h2>
+</div>
+
+<div class="card hidden" id="choices">
+  <button class="choiceBtn" data-id="1">Why I love you</button>
+  <button class="choiceBtn" data-id="2">How much you mean to me</button>
+  <button class="choiceBtn" data-id="3">Our future</button>
+  <br>
+  <button id="finalBtn" class="locked">Be mine forever? 💍</button>
+  <div class="hold-bar" id="holdBar"></div>
+</div>
+
+<div class="card hidden" id="finalScreen">
+  <h2>Will you be my forever Yanna? 💖</h2>
+  <img class="gif" src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExeXB1Y3l6YW5oNGxrcG41YzR0bXpidXYydHJxN20xdGRtNDNsaGlubiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/IzXiddo2twMmdmU8Lv/giphy.gif">
+  <br>
+  <button id="yesBtn">YES 💕</button>
+  <button id="noBtn">No 😢</button>
+</div>
+
+<!-- Custom Message Screen -->
+<div class="card hidden" id="afterYes">
+  <h2>I Love You So Much 💕</h2>
+  <p id="customMessage">
+    Dearest Yanna, I know this isn't much for our first Valentine's Day together, I made something up with what I had, hopefully next time we could be together. BUT ANYWAY, I just wanted to let you know once again that I love you so much, you're my world, my baby, the girl I want to spend my life with. I want you to know that, I'm fully commited to you, I love you with not only my mind and heart, but also my soul when both of those organs fail. My soul is completely intertwined with yours from this life and onto the next. You proved that love truly is real. I hope you know how proud I am of you, even when you're not as proud of yourself. I want you to know that I'll be here with you every step of the way till death do us part. You deserve to be loved without hiding the things you think are unlovable about yourself as I intend to do that cause I love you for all you are without any need for change. Words cannot define how much I want a future with you. Other than that, I'm excited for our future adventures, our future pets, our future mukbangs, and overall just a future with you. I love you so much baby. Happy Valentine's Day - Arden𑣲𝑨
+  </p>
+</div>
+
+<iframe id="scPlayer" width="0" height="0" allow="autoplay"></iframe>
+
+<script>
+const screen1=document.getElementById("screen1");
+const screen2=document.getElementById("screen2");
+const miniGame=document.getElementById("miniGame");
+const choices=document.getElementById("choices");
+const finalScreen=document.getElementById("finalScreen");
+const afterYes=document.getElementById("afterYes");
+
+const heartBtn=document.getElementById("heartBtn");
+const unlockBtn=document.getElementById("unlockBtn");
+const passwordInput=document.getElementById("passwordInput");
+const errorText=document.getElementById("error");
+const finalBtn=document.getElementById("finalBtn");
+const holdBar=document.getElementById("holdBar");
+const yesBtn=document.getElementById("yesBtn");
+const noBtn=document.getElementById("noBtn");
+const scPlayer=document.getElementById("scPlayer");
+
+let opened={1:false,2:false,3:false};
+
+/* Unlock flow */
+heartBtn.onclick=()=>{
+  screen1.classList.add("hidden");
+  screen2.classList.remove("hidden");
+};
+
+unlockBtn.onclick=()=>{
+  if(passwordInput.value==="011526"){
+    screen2.classList.add("hidden");
+    startMiniGame();
+    loadMusic();
+  }else{
+    errorText.innerText="It's our anniversary hehe 💕";
+  }
+};
+
+/* Mini game */
+function startMiniGame(){
+  miniGame.classList.remove("hidden");
+  const heart=document.createElement("div");
+  heart.id="hiddenHeart";
+  heart.innerHTML="💗";
+  heart.style.left=Math.random()*70+"%";
+  heart.style.top=Math.random()*70+"%";
+  miniGame.appendChild(heart);
+
+  heart.onclick=()=>{
+    miniGame.classList.add("hidden");
+    choices.classList.remove("hidden");
+  };
+}
+
+/* Letters */
+document.querySelectorAll(".choiceBtn").forEach(btn=>{
+  btn.onclick=()=>{
+    const id=btn.dataset.id;
+    opened[id]=true;
+    showLetter(id);
+    checkAll();
+  };
+});
+
+function showLetter(id){
+  let msg="";
+  if(id=="1") msg="I love how you show up even on the hard days, I love how hard you work, I love how you love new experiences, I love the smile you show every time we see each other, I love your glaring brown eyes, I love how pure and genuine you are, I love your cute giggles and contagious laugh, I love how my day feels more complete once I've spent it with you, I love how easy it is to love you, I love how down to earth you are, I love sharing my life with you, I could go on saying things I love about you forever, but most importantly I love you because you're you♡ ̆̈";
+  if(id=="2") msg="You mean the world...no the entire universe to me. To me you're not just a human being. You're a blessing straight from above, you're the calm in the storms of my life, you're the peace in the multitude of my anxieties, you're the greatest piece of art my eyes have ever seen, you're proof love doesn't have to hurt for it to be real, you're the warmth I didn't know I needed, you're the safety, in a world where I always had to fend for myself, you're the hand I always reach for, you're the prettiest soul I've ever seen inside and out, you're the one that I want to be with for the rest of my life.♡";
+  if(id=="3") msg="Undoubtedly, I see you as the person I spend my lifetime with. I'll stay with you throughout your storms and keep you company, may we get soaked in the storms or may you let me help you get out of it. Even after this life, I'LL make it my duty to love you in every next life that I have. Just being with you makes my life worth living. One day, our days and distance won't be a problem anymore. Hopefully next Valentine's Day I get to hold you tight in my arms and give you all the cuddles and kisses you want. I love you so much, no matter what life thros at us, I want you and me forever.-`♡´-";
+
+  const modal=document.createElement("div");
+  modal.className="modal";
+  modal.innerHTML=`
+    <div class="modal-content">
+      <p>${msg}</p>
+      <br>
+      <button onclick="this.closest('.modal').remove()">Close 💕</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function checkAll(){
+  if(opened[1]&&opened[2]&&opened[3]){
+    finalBtn.classList.remove("locked");
+  }
+}
+
+/* Hold confirm */
+let holdTimeout;
+finalBtn.addEventListener("mousedown",startHold);
+finalBtn.addEventListener("touchstart",startHold);
+finalBtn.addEventListener("mouseup",cancelHold);
+finalBtn.addEventListener("mouseleave",cancelHold);
+finalBtn.addEventListener("touchend",cancelHold);
+
+function startHold(){
+  if(finalBtn.classList.contains("locked")) return;
+  holdBar.style.width="100%";
+  holdTimeout=setTimeout(()=>{
+    choices.classList.add("hidden");
+    finalScreen.classList.remove("hidden");
+  },2000);
+}
+
+function cancelHold(){
+  clearTimeout(holdTimeout);
+  holdBar.style.width="0%";
+}
+
+/* YES */
+yesBtn.onclick=()=>{
+  finalScreen.classList.add("hidden");
+  afterYes.classList.remove("hidden");
+  startConfetti();
+};
+
+/* Dodging NO */
+function moveNoButton(){
+  const maxX=finalScreen.clientWidth-100;
+  const maxY=finalScreen.clientHeight-50;
+  noBtn.style.left=Math.random()*maxX+"px";
+  noBtn.style.top=Math.random()*maxY+"px";
+}
+noBtn.addEventListener("mouseover",moveNoButton);
+noBtn.addEventListener("touchstart",moveNoButton);
+
+/* Confetti */
+const canvas=document.getElementById("confettiCanvas");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let confetti=[];
+function startConfetti(){
+  for(let i=0;i<150;i++){
+    confetti.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height-canvas.height,
+      size:Math.random()*8+2,
+      speed:Math.random()*3+2
+    });
+  }
+  animateConfetti();
+}
+
+function animateConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confetti.forEach(p=>{
+    p.y+=p.speed;
+    ctx.fillStyle=`hsl(${Math.random()*360},100%,70%)`;
+    ctx.fillRect(p.x,p.y,p.size,p.size);
+  });
+  requestAnimationFrame(animateConfetti);
+}
+
+/* Music */
+function loadMusic(){
+  const trackURL="https://soundcloud.com/laufeylin/valentine-1";
+  scPlayer.src="https://w.soundcloud.com/player/?url="+
+    encodeURIComponent(trackURL)+"&auto_play=true";
+}
+</script>
+
+</body>
+</html>
